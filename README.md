@@ -148,3 +148,123 @@ Distributed under the license specified in the repository.
 **Delta Update Engine PRO**
 
 *Efficient Updates. Intelligent Caching. Reliable Distribution.*
+
+## 💻 API Usage Examples
+
+### 1. Check Server Health
+
+Check whether the update server is running.
+
+**Request:**
+```http
+GET /health HTTP/1.1
+Host: localhost:3000
+```
+
+**cURL:**
+```bash
+curl http://localhost:3000/health
+```
+
+### 2. Download Full JavaScript Asset
+
+Request a specific JavaScript version.
+
+**Request:**
+```http
+GET /assets/scripts/main-2.3.5.js
+```
+
+**cURL:**
+```bash
+curl -O http://localhost:3000/assets/scripts/main-2.3.5.js
+```
+
+### 3. Request Delta Update
+
+Request changes between the cached version and the latest version.
+
+**Request:**
+```http
+GET /assets/scripts/main-2.3.5.js?cached=2.3.4
+```
+
+**cURL:**
+```bash
+curl -i "http://localhost:3000/assets/scripts/main-2.3.5.js?cached=2.3.4"
+```
+
+The server attempts to generate a delta from version `2.3.4` to `2.3.5`.
+
+### 4. Download Service Worker
+
+Retrieve the Service Worker script.
+
+**Request:**
+```http
+GET /sw-delta.js
+```
+
+**cURL:**
+```bash
+curl -O http://localhost:3000/sw-delta.js
+```
+
+### 5. JavaScript Fetch Example
+
+Use JavaScript Fetch API to request an asset.
+
+```javascript
+async function downloadUpdate() {
+    const url =
+        "http://localhost:3000/assets/scripts/main-2.3.5.js?cached=2.3.4";
+
+    try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error(`HTTP Error: ${response.status}`);
+        }
+
+        const updateData = await response.arrayBuffer();
+
+        console.log("Update received successfully");
+        console.log("Data size:", updateData.byteLength);
+
+        return updateData;
+    } catch (error) {
+        console.error("Update failed:", error);
+    }
+}
+
+downloadUpdate();
+```
+
+### 6. API Response Handling
+
+| Status | Meaning |
+|---|---|
+| 200 | Request successful |
+| 400 | Invalid request |
+| 404 | Asset not found |
+| 429 | Rate limit exceeded |
+| 500 | Internal server error |
+| 503 | Delta update unavailable; full-file fallback may be required |
+
+*Note: Actual response codes and payload formats depend on the server implementation. The client must understand the delta format before applying an update.*
+
+---
+
+**API Base URL**
+
+Local development:
+```text
+http://localhost:3000
+```
+
+Production:
+```text
+https://your-domain.com
+```
+
+
